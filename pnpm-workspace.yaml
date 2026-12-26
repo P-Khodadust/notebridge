@@ -1,0 +1,5 @@
+allowBuilds:
+  "@prisma/engines": true # downloads the engine that runs migrations
+  prisma: false
+  sharp: false
+  unrs-resolver: false
