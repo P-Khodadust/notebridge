@@ -4,6 +4,7 @@ export default defineConfig({
   resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
   test: {
     include: ["tests/**/*.test.ts"],
+    globalSetup: "tests/support/database.ts",
     env: {
       DATABASE_URL:
         process.env.TEST_DATABASE_URL ??
