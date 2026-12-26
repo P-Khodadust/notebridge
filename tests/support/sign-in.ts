@@ -6,13 +6,13 @@ import { sendMagicLinkEmail } from "@/lib/email";
 export const APP_URL = "http://localhost:3000";
 
 /** Signs in a brand-new user through the real magic link endpoints. Needs @/lib/email mocked. */
-export async function signInNewUser() {
+export async function signInNewUser(callbackURL = "/notes") {
   const email = `${randomUUID()}@example.com`;
   const requested = await auth.handler(
     new Request(`${APP_URL}/api/auth/sign-in/magic-link`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Origin: APP_URL },
-      body: JSON.stringify({ email, callbackURL: "/notes" }),
+      body: JSON.stringify({ email, callbackURL }),
     }),
   );
   expect(requested.status).toBe(200);
@@ -23,5 +23,6 @@ export async function signInNewUser() {
     .getSetCookie()
     .map((value) => value.split(";")[0])
     .join("; ");
-  return { email, link, verified, cookie };
+  const session = await auth.api.getSession({ headers: new Headers({ cookie }) });
+  return { email, link, verified, cookie, userId: session!.user.id };
 }

@@ -31,3 +31,6 @@ export function parseEnv(source: Record<string, string | undefined>) {
 }
 
 export const env = parseEnv(process.env);
+
+/** Identifies the MCP server. Access tokens are issued for exactly this URL. */
+export const MCP_URL = `${env.APP_URL}/mcp`;

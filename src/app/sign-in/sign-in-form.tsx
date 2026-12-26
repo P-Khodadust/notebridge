@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-
-const AFTER_SIGN_IN = "/notes";
+import { afterSignIn } from "./after-sign-in";
 
 export function SignInForm({ githubEnabled }: { githubEnabled: boolean }) {
   const [sentTo, setSentTo] = useState<string>();
@@ -14,7 +13,8 @@ export function SignInForm({ githubEnabled }: { githubEnabled: boolean }) {
     const email = String(formData.get("email"));
     setPending(true);
     setError(undefined);
-    const result = await authClient.signIn.magicLink({ email, callbackURL: AFTER_SIGN_IN });
+    const callbackURL = afterSignIn(window.location.search);
+    const result = await authClient.signIn.magicLink({ email, callbackURL });
     setPending(false);
     if (result.error) setError(result.error.message ?? "We couldn't send the link. Try again.");
     else setSentTo(email);
@@ -22,7 +22,8 @@ export function SignInForm({ githubEnabled }: { githubEnabled: boolean }) {
 
   async function continueWithGitHub() {
     setError(undefined);
-    const result = await authClient.signIn.social({ provider: "github", callbackURL: AFTER_SIGN_IN });
+    const callbackURL = afterSignIn(window.location.search);
+    const result = await authClient.signIn.social({ provider: "github", callbackURL });
     if (result.error) setError(result.error.message ?? "GitHub sign-in failed. Try again.");
   }
 
