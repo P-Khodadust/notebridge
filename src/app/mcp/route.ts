@@ -21,7 +21,10 @@ const authenticated = requireMcpAuth(
 
     if (!(await isConnected(userId, clientId))) {
       return bearerAuthChallengeResponse(
-        new OAuthError(OAuthErrorCode.InvalidToken, "The user disconnected this app from NoteBridge"),
+        new OAuthError(
+          OAuthErrorCode.InvalidToken,
+          "The user disconnected this app from NoteBridge",
+        ),
         { resourceMetadataUrl: `${env.APP_URL}/.well-known/oauth-protected-resource/mcp` },
       );
     }
@@ -41,5 +44,7 @@ const authenticated = requireMcpAuth(
 );
 
 export async function POST(request: Request) {
-  return originValidationResponse(request, [new URL(env.APP_URL).hostname]) ?? authenticated(request);
+  return (
+    originValidationResponse(request, [new URL(env.APP_URL).hostname]) ?? authenticated(request)
+  );
 }

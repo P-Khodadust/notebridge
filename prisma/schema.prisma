@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -9,13 +8,16 @@ datasource db {
 }
 
 model User {
-  id            String    @id
+  notes         Note[]
+  tasks         Task[]
+  auditLogs     AuditLog[]
+  id            String     @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
   sessions      Session[]
   accounts      Account[]
 
@@ -102,6 +104,7 @@ model Jwks {
 }
 
 model OauthClient {
+  auditLogs                        AuditLog[]
   id                               String                @id
   clientId                         String
   clientSecret                     String?
@@ -271,4 +274,48 @@ model OauthClientAssertion {
   expiresAt DateTime
 
   @@map("oauthClientAssertion")
+}
+
+model Note {
+  id        String   @id @default(uuid(7))
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  tags      String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+  @@map("note")
+}
+
+model Task {
+  id          String    @id @default(uuid(7))
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  due         DateTime? @db.Date
+  tags        String[]
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, completedAt, due])
+  @@map("task")
+}
+
+/// One row per action a connected app takes. Also what the rate limit counts.
+model AuditLog {
+  id        String      @id @default(uuid(7))
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId  String
+  client    OauthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  action    String
+  succeeded Boolean     @default(true)
+  createdAt DateTime    @default(now())
+
+  @@index([userId, createdAt])
+  @@map("auditLog")
 }

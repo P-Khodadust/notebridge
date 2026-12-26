@@ -12,7 +12,9 @@ export default async function setup(project: TestProject) {
   const adminUrl = new URL(testUrl);
   adminUrl.pathname = "/postgres";
   const admin = new PrismaClient({ adapter: new PrismaPg({ connectionString: adminUrl.href }) });
-  const existing = await admin.$queryRaw<unknown[]>`SELECT 1 FROM pg_database WHERE datname = ${name}`;
+  const existing = await admin.$queryRaw<
+    unknown[]
+  >`SELECT 1 FROM pg_database WHERE datname = ${name}`;
   if (existing.length === 0) await admin.$executeRawUnsafe(`CREATE DATABASE "${name}"`);
   await admin.$disconnect();
 

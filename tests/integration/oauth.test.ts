@@ -27,7 +27,7 @@ vi.mock("@better-auth/cimd/node", () => ({
 
 const ISSUER = "http://localhost:3000/api/auth";
 
-function callMcp(token?: string) {
+function callMcp(token?: string, method = "ping", params = {}) {
   return appFetch(MCP_URL, {
     method: "POST",
     headers: {
@@ -35,7 +35,7 @@ function callMcp(token?: string) {
       Accept: "application/json, text/event-stream",
       ...(token && { Authorization: `Bearer ${token}` }),
     },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
 }
 
@@ -44,6 +44,18 @@ function requestToken(fields: Record<string, string>) {
     method: "POST",
     body: new URLSearchParams({ resource: MCP_URL, ...fields }),
   });
+}
+
+async function finishAuthorization(provider: TestOAuthProvider, cookie: string) {
+  const callback = await answerConsent(provider.authorizationUrl!, cookie);
+  const response = await requestToken({
+    grant_type: "authorization_code",
+    code: callback.searchParams.get("code")!,
+    client_id: provider.clientId,
+    redirect_uri: provider.redirectUrl,
+    code_verifier: provider.codeVerifier(),
+  });
+  return (await response.json()) as { access_token: string };
 }
 
 describe("discovery", () => {
@@ -86,6 +98,45 @@ describe("connecting an app", () => {
     expect(callback.searchParams.get("iss")).toBe(ISSUER);
     expect(provider.savedTokens).toMatchObject({ token_type: "Bearer", expires_in: 900 });
     expect(provider.savedTokens?.refresh_token).toBeDefined();
+  });
+
+  it.each([
+    ["2025-11-25", undefined],
+    ["2026-07-28", { versionNegotiation: { mode: "auto" as const } }],
+  ])("lets an app on protocol %s create and find a task", async (version, options) => {
+    const { cookie } = await signInNewUser();
+    const { client } = await connectClient(cookie, new TestOAuthProvider(), options);
+    expect(client.getNegotiatedProtocolVersion()).toBe(version);
+
+    await client.callTool({
+      name: "create_task",
+      arguments: { title: "Send invoice", due: "2026-03-31" },
+    });
+    const result = await client.callTool({ name: "list_tasks" });
+
+    expect(result.structuredContent).toMatchObject({
+      total: 1,
+      tasks: [{ title: "Send invoice", due: "2026-03-31" }],
+    });
+  });
+
+  it("asks for more permission when a tool needs a scope the app doesn't have", async () => {
+    const { cookie } = await signInNewUser();
+    const provider = new TestOAuthProvider();
+    await startAuthorization(provider);
+    provider.authorizationUrl!.searchParams.set("scope", "tasks:read");
+    const { access_token } = await finishAuthorization(provider, cookie);
+
+    const response = await callMcp(access_token, "tools/call", {
+      name: "create_task",
+      arguments: { title: "Not allowed" },
+    });
+
+    expect(response.status).toBe(403);
+    const challenge = response.headers.get("www-authenticate");
+    expect(challenge).toContain('error="insufficient_scope"');
+    expect(challenge).toContain("tasks:write");
+    expect(challenge).toContain("/.well-known/oauth-protected-resource/mcp");
   });
 
   it("works with a client ID metadata document", async () => {

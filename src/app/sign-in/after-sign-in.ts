@@ -10,7 +10,11 @@ export function afterSignIn(search: string) {
     if (name === "sig" || name === "exp" || name.startsWith("ba_")) request.delete(name);
   }
   // The user is about to sign in, so asking for it again would loop.
-  const prompt = request.get("prompt")?.split(" ").filter((value) => value !== "login") ?? [];
+  const prompt =
+    request
+      .get("prompt")
+      ?.split(" ")
+      .filter((value) => value !== "login") ?? [];
   if (prompt.length > 0) request.set("prompt", prompt.join(" "));
   else request.delete("prompt");
 

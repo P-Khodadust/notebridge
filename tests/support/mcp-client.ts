@@ -1,5 +1,6 @@
 import {
   Client,
+  type ClientOptions,
   type OAuthClientInformationMixed,
   type OAuthClientMetadata,
   type OAuthClientProvider,
@@ -58,7 +59,8 @@ export class TestOAuthProvider implements OAuthClientProvider {
   redirectToAuthorization = (url: URL) => void (this.authorizationUrl = url);
 }
 
-const createClient = () => new Client({ name: "test-client", version: "1.0.0" });
+const createClient = (options?: ClientOptions) =>
+  new Client({ name: "test-client", version: "1.0.0" }, options);
 
 const createTransport = (provider: OAuthClientProvider) =>
   new StreamableHTTPClientTransport(new URL(MCP_URL), { authProvider: provider, fetch: appFetch });
@@ -87,8 +89,12 @@ export async function startAuthorization(provider: TestOAuthProvider) {
 }
 
 /** Runs the whole flow a real client runs: 401, discovery, registration, consent, token, connect. */
-export async function connectClient(cookie: string, provider = new TestOAuthProvider()) {
-  const client = createClient();
+export async function connectClient(
+  cookie: string,
+  provider = new TestOAuthProvider(),
+  options?: ClientOptions,
+) {
+  const client = createClient(options);
   const transport = await startAuthorization(provider);
 
   const callback = await answerConsent(provider.authorizationUrl!, cookie);
