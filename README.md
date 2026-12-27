@@ -10,7 +10,7 @@
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)
 [![MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](LICENSE)
 
-[What it does](#-what-it-does) · [How it works](#-how-it-works) · [Connect an app](#-connect-an-app) · [Run it locally](#-run-it-locally) · [Deploy](#-deploy)
+**[Live demo](https://notebridge-mcp.vercel.app)** · [What it does](#-what-it-does) · [How it works](#-how-it-works) · [Connect an app](#-connect-an-app) · [Run it locally](#-run-it-locally) · [Deploy](#-deploy)
 
 </div>
 
@@ -93,7 +93,9 @@ Next.js 16 and React 19, TypeScript, the official MCP TypeScript SDK 2, Better A
 
 ## 🔌 Connect an app
 
-Use the address of your deployment, ending in `/mcp`. Claude and ChatGPT connect from their own servers, so they can't reach `localhost`.
+The live demo's address is `https://notebridge-mcp.vercel.app/mcp`. For your own deployment, use its address ending in `/mcp`. Claude and ChatGPT connect from their own servers, so they can't reach `localhost`.
+
+Tested with Claude and MCP Inspector. ChatGPT uses the same standards but hasn't been tested yet.
 
 **Claude** (web and desktop) · [official steps](https://claude.com/docs/connectors/custom/add-unlisted)
 
