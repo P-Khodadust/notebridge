@@ -2,7 +2,7 @@ import { TriangleAlert, Unplug } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AppTile } from "@/components/app-tile";
-import { Logo } from "@/components/logo";
+import { Logo, LogoMark } from "@/components/logo";
 import { getSession } from "@/lib/session";
 import { readConsentRequest } from "@/server/consent-request";
 import { ConsentForm, SwitchAccount } from "./consent-form";
@@ -30,11 +30,7 @@ export default async function ConsentPage({ searchParams }: PageProps<"/consent"
 
   return (
     <ConsentShell>
-      <Bridge
-        appName={request.clientName}
-        appLogo={request.clientLogo}
-        userName={session.user.email}
-      />
+      <Bridge appName={request.clientName} appLogo={request.clientLogo} />
 
       <div className="space-y-2">
         <h1 className="text-xl font-semibold text-balance wrap-anywhere">
@@ -95,24 +91,16 @@ function ConsentShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The app and the user, with a gap between them that closes when the user allows access. */
-function Bridge({
-  appName,
-  appLogo,
-  userName,
-}: {
-  appName: string;
-  appLogo: string | null;
-  userName: string;
-}) {
+/** The app and NoteBridge, with a gap between them that closes when the user allows access. */
+function Bridge({ appName, appLogo }: { appName: string; appLogo: string | null }) {
   return (
     <div aria-hidden="true" className="flex items-center">
       <AppTile name={appName} logo={appLogo} className="size-14 rounded-xl text-xl" />
       <span className="relative flex-1 border-t-2 border-dashed border-input">
         <span className="absolute inset-x-0 -top-0.5 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 group-has-data-allowed:scale-x-100" />
       </span>
-      <span className="grid size-14 place-items-center rounded-xl bg-primary text-xl font-semibold text-primary-foreground">
-        {userName[0]!.toUpperCase()}
+      <span className="grid size-14 place-items-center rounded-xl border bg-background">
+        <LogoMark className="size-[62%]" />
       </span>
     </div>
   );

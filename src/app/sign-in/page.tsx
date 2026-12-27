@@ -31,7 +31,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   );
 }
 
-/** The apps on one side, the user's notes on the other, as on the consent screen. */
+/** The apps on one side and the user's notes on the other. */
 function Bridge() {
   return (
     <div aria-hidden="true" className="flex items-center">

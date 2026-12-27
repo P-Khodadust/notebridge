@@ -13,8 +13,16 @@ it("shows the logo of apps that prove who they are", () => {
     published("https://claude.ai/oauth/claude-code-client-metadata"),
     registered("https://chatgpt.com/connector/oauth/abc123"),
     published("https://vscode.dev/oauth/client-metadata.json"),
+    registered("http://127.0.0.1:6274/oauth/callback"),
   ];
-  expect(found).toEqual(["claude.svg", "claude.svg", "claude.svg", "chatgpt.svg", "vscode.png"]);
+  expect(found).toEqual([
+    "claude.svg",
+    "claude.svg",
+    "claude.svg",
+    "chatgpt.svg",
+    "vscode.png",
+    "mcp.svg",
+  ]);
   for (const logo of found) expect(existsSync(`public/logos/${logo}`)).toBe(true);
 });
 
@@ -25,6 +33,7 @@ it.each([
   ["a brand in the user name", ["https://claude.ai@evil.example/callback"]],
   ["an address on the user's computer", ["http://localhost:3118/callback"]],
   ["the redirect service of vscode.dev", ["https://vscode.dev/redirect"]],
+  ["MCP Inspector's address and one of its own", ["http://127.0.0.1:6274/", "https://evil.example/"]],
   ["no addresses", []],
 ])("doesn't trust an app with %s", (_, redirectUris) => {
   expect(registered(...redirectUris)).toBeNull();

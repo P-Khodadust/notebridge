@@ -71,7 +71,7 @@ The web app and the MCP tools call the same service functions, and each of those
 3. You sign in and approve. PKCE (S256) is required, and the token only works for this server's `/mcp` address.
 4. Access tokens last 15 minutes. Refresh tokens last 30 days and are replaced each time they are used.
 
-An app picks its own name, so a name proves nothing. NoteBridge shows a logo only when the app's address belongs to that brand, and the consent screen names every website the app can send your access to.
+An app picks its own name, so a name proves nothing. NoteBridge shows a logo only when the app's address belongs to that brand (MCP Inspector, which runs on your computer, is recognized by its port), and the consent screen names every website the app can send your access to.
 
 **On every call**, the server checks the token, checks that you still allow the app, checks the permission that tool needs, applies a limit of 60 calls per minute per user, and writes to the activity log. Because of the second check, revoking an app doesn't have to wait for its token to expire.
 

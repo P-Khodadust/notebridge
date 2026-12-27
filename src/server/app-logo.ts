@@ -9,6 +9,9 @@ const logos = [
   ["https://callback.mistral.ai/", "mistral.svg"],
   // Not all of vscode.dev, because vscode.dev/redirect forwards users to other addresses.
   ["https://vscode.dev/oauth/client-metadata.json", "vscode.png"],
+  // MCP Inspector's fixed port. Any program on the user's computer could take it, so this one isn't
+  // proof, but access stays on that computer and the consent screen warns about local apps.
+  ["http://127.0.0.1:6274/", "mcp.svg"],
 ] as const;
 
 const logoAt = (url: string) => logos.find(([address]) => url.startsWith(address))?.[1];
