@@ -95,7 +95,7 @@ Next.js 16 and React 19, TypeScript, the official MCP TypeScript SDK 2, Better A
 
 The live demo's address is `https://notebridge-mcp.vercel.app/mcp`. For your own deployment, use its address ending in `/mcp`. Claude and ChatGPT connect from their own servers, so they can't reach `localhost`.
 
-Tested with Claude and MCP Inspector. ChatGPT uses the same standards but hasn't been tested yet.
+Tested with Claude and MCP Inspector. ChatGPT uses the same standards but hasn't been tested yet. The screenshots show sample data.
 
 **Claude** (web and desktop) · [official steps](https://claude.com/docs/connectors/custom/add-unlisted)
 
