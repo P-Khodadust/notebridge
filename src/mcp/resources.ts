@@ -14,7 +14,9 @@ export function registerNoteResource(server: McpServer, caller: Caller, scopes: 
     new ResourceTemplate("notes://{id}", {
       list: async () => {
         if (!scopes.includes("notes:read")) return { resources: [] };
-        const { notes } = await audited(caller, "list notes", () => searchNotes(caller.userId, { query: "", limit: 20 }));
+        const { notes } = await audited(caller, "list notes", () =>
+          searchNotes(caller.userId, { query: "", limit: 20 }),
+        );
         return {
           resources: notes.map(({ note }) => ({
             uri: `notes://${note.id}`,

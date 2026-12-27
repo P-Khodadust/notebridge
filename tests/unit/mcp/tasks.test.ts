@@ -13,7 +13,7 @@ describe("create_task", () => {
   });
 
   it("saves a task without a deadline", async () => {
-    expect((await session.call("create_task", { title: "Someday" })).due).toBeNull();
+    expect((await session.call("create_task", { title: "Someday" })).due).toBeUndefined();
   });
 
   it.each(["next Friday", "2026-02-30"])("explains the date format for %s", async (due) => {

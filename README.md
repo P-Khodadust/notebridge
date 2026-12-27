@@ -119,10 +119,10 @@ Then run `/mcp` inside Claude Code and choose NoteBridge to sign in.
 **MCP Inspector**, for testing:
 
 ```bash
-npx @modelcontextprotocol/inspector
+npx @modelcontextprotocol/inspector --transport http --server-url http://localhost:3000/mcp
 ```
 
-Add a server with the **Streamable HTTP** transport and the address `http://localhost:3000/mcp`, then connect. It opens the same sign-in and consent screens.
+Turn on the switch next to the server. It opens the same sign-in and consent screens, then lists the tools, the prompt and your notes. The Inspector keeps its tokens in your system keychain; set `MCP_INSPECTOR_SECRET_STORE=memory` to keep them only while it runs.
 
 ## 📦 Run it locally
 

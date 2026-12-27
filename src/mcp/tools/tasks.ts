@@ -17,18 +17,18 @@ const taskOutput = z.object({
   id: z.string(),
   title: z.string(),
   status: z.enum(["open", "completed"]),
-  due: z.string().nullable(),
+  due: z.string().optional().describe("Left out if there is no deadline"),
   tags: z.array(z.string()),
-  completed_at: z.string().nullable(),
+  completed_at: z.string().optional(),
 });
 
 const present = (task: Task) => ({
   id: task.id,
   title: task.title,
   status: task.completedAt ? ("completed" as const) : ("open" as const),
-  due: formatDay(task.due),
+  due: formatDay(task.due) ?? undefined,
   tags: task.tags,
-  completed_at: task.completedAt?.toISOString() ?? null,
+  completed_at: task.completedAt?.toISOString(),
 });
 
 export function registerTaskTools(server: McpServer, caller: Caller) {
@@ -37,7 +37,7 @@ export function registerTaskTools(server: McpServer, caller: Caller) {
     {
       title: "List tasks",
       description:
-        "List the user's tasks, soonest due date first and undated tasks last. Returns up to 50; `total` says how many matched. Shows open tasks unless you set status.",
+        "List the user's tasks, soonest due date first and undated tasks last. Shows open tasks unless you set status; completed ones come most recent first. Returns up to 50, and `total` says how many matched.",
       inputSchema: z.object({
         status: taskStatus.default("open").describe("Which tasks to include"),
         due_before: day
@@ -52,8 +52,8 @@ export function registerTaskTools(server: McpServer, caller: Caller) {
     },
     async ({ status, due_before }) => ({
       structuredContent: await audited(caller, "list_tasks", async () => {
-        const { total, tasks } = await listTasks(caller.userId, { status, dueBefore: due_before,
-          limit: 50 });
+        const filter = { status, dueBefore: due_before, limit: 50 };
+        const { total, tasks } = await listTasks(caller.userId, filter);
         return { total, tasks: tasks.map(present) };
       }),
     }),

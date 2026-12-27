@@ -33,6 +33,8 @@ describe("scopes", () => {
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(
         TOOL_SCOPES[tool.name as keyof typeof TOOL_SCOPES].endsWith(":read"),
       );
+      // Some clients reject the shorthand type: ["string", "null"], which zod's nullable() produces.
+      expect(JSON.stringify(tool), tool.name).not.toContain('"type":[');
     }
   });
 
