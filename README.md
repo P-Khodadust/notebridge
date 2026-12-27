@@ -10,7 +10,7 @@
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square)
 [![MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](LICENSE)
 
-**[Live demo](https://notebridge-mcp.vercel.app)** · [What it does](#-what-it-does) · [How it works](#-how-it-works) · [Connect an app](#-connect-an-app) · [Run it locally](#-run-it-locally) · [Deploy](#-deploy)
+**[Live demo](https://notebridge-mcp.vercel.app)** · **[Video, 71 seconds](docs/demo.mp4)** · [What it does](#-what-it-does) · [How it works](#-how-it-works) · [Connect an app](#-connect-an-app) · [Run it locally](#-run-it-locally) · [Deploy](#-deploy)
 
 </div>
 
@@ -172,6 +172,8 @@ The free plans of Vercel, Neon and Resend are enough for a demo.
 Choose the same region for the Vercel functions and the Neon database, because every tool call makes several queries.
 
 ## 🎬 Demo video script
+
+The [recorded demo](docs/demo.mp4) shows this flow with Claude Code and captions. This script is for a narrated version with Claude on the web.
 
 About 75 seconds. Have NoteBridge open in one tab and Claude in another.
 
