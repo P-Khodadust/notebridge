@@ -9,11 +9,9 @@ export type TaskInput = z.infer<typeof taskInput>;
 
 export const taskStatus = z.enum(["open", "completed", "all"]);
 
-const LIST_LIMIT = 50;
-
 export async function listTasks(
   userId: string,
-  filter: { status: z.infer<typeof taskStatus>; dueBefore?: string },
+  filter: { status: z.infer<typeof taskStatus>; dueBefore?: string; limit: number },
 ) {
   const where = {
     userId,
@@ -25,8 +23,11 @@ export async function listTasks(
     db.task.count({ where }),
     db.task.findMany({
       where,
-      orderBy: [{ due: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
-      take: LIST_LIMIT,
+      orderBy:
+        filter.status === "completed"
+          ? { completedAt: "desc" }
+          : [{ due: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
+      take: filter.limit,
     }),
   ]);
   return { total, tasks };
@@ -43,6 +44,21 @@ export async function createTask(userId: string, { title, due, tags }: TaskInput
   return db.task.create({
     data: { title, due: due && new Date(due), tags: uniqueTags(tags), userId },
   });
+}
+
+export async function updateTask(userId: string, id: string, { title, due, tags }: TaskInput) {
+  await db.task.updateMany({
+    where: { id, userId },
+    data: { title, due: due && new Date(due), tags: uniqueTags(tags) },
+  });
+}
+
+export async function reopenTask(userId: string, id: string) {
+  await db.task.updateMany({ where: { id, userId }, data: { completedAt: null } });
+}
+
+export async function deleteTask(userId: string, id: string) {
+  await db.task.deleteMany({ where: { id, userId } });
 }
 
 /** Completing a task twice keeps the first completion time. */

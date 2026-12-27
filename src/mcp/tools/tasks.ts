@@ -52,7 +52,8 @@ export function registerTaskTools(server: McpServer, caller: Caller) {
     },
     async ({ status, due_before }) => ({
       structuredContent: await audited(caller, "list_tasks", async () => {
-        const { total, tasks } = await listTasks(caller.userId, { status, dueBefore: due_before });
+        const { total, tasks } = await listTasks(caller.userId, { status, dueBefore: due_before,
+          limit: 50 });
         return { total, tasks: tasks.map(present) };
       }),
     }),

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { afterSignIn } from "@/app/sign-in/after-sign-in";
 import { MCP_URL } from "@/lib/env";
-import { revokeConnection } from "@/server/connections";
+import { listConnections, revokeConnection } from "@/server/connections";
 import {
   answerConsent,
   appFetch,
@@ -221,7 +221,13 @@ describe("tokens", () => {
     const { access_token, refresh_token } = provider.savedTokens!;
     expect((await callMcp(access_token)).status).toBe(200);
 
+    expect(await listConnections(userId)).toMatchObject([
+      { clientId: provider.clientId, name: "Test Client", see: ["your notes", "your tasks"] },
+    ]);
+
     await revokeConnection(userId, provider.clientId);
+
+    expect(await listConnections(userId)).toEqual([]);
 
     const response = await callMcp(access_token);
     expect(response.status).toBe(401);

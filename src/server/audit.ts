@@ -52,3 +52,15 @@ async function enforceRateLimit(userId: string) {
     `Rate limit reached: ${RATE_LIMIT} calls per minute. Wait ${wait} seconds, then try again.`,
   );
 }
+
+/** What apps did, newest first. Ids are time-ordered, so `before` works as a page cursor. */
+export async function listActivity(userId: string, limit: number, before?: string) {
+  const entries = await db.auditLog.findMany({
+    where: { userId, ...(before && { id: { lt: before } }) },
+    orderBy: { id: "desc" },
+    take: limit + 1,
+    include: { client: { select: { name: true } } },
+  });
+  const page = entries.slice(0, limit);
+  return { entries: page, older: entries.length > limit ? page[page.length - 1]!.id : null };
+}

@@ -47,7 +47,7 @@ export function registerNoteTools(server: McpServer, caller: Caller) {
     },
     async ({ query, tag }) => ({
       structuredContent: await audited(caller, "search_notes", async () => {
-        const { total, notes } = await searchNotes(caller.userId, query, tag);
+        const { total, notes } = await searchNotes(caller.userId, { query, tag, limit: 20 });
         return {
           total,
           notes: notes.map(({ note, excerpt }) => ({ ...summarize(note), excerpt })),

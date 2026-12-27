@@ -1,7 +1,7 @@
 import { verifyOAuthQueryParams } from "@better-auth/oauth-provider";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { SCOPES, type Scope } from "@/mcp/scopes";
+import { describeScopes } from "@/mcp/scopes";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -31,7 +31,7 @@ export async function readConsentRequest(searchParams: SearchParams) {
     clientName: client.client_name ?? "An unnamed app",
     clientHost: clientId.startsWith("https://") ? new URL(clientId).host : null,
     ...describeRedirect(query.get("redirect_uri")!),
-    permissions: requested.filter((scope): scope is Scope => scope in SCOPES).map((s) => SCOPES[s]),
+    ...describeScopes(requested),
     staysConnected: requested.includes("offline_access"),
   };
 }

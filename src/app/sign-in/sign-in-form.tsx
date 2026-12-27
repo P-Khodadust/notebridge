@@ -1,6 +1,10 @@
 "use client";
 
+import { MailCheck } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { afterSignIn } from "./after-sign-in";
 
@@ -29,30 +33,49 @@ export function SignInForm({ githubEnabled }: { githubEnabled: boolean }) {
 
   if (sentTo) {
     return (
-      <p role="status">
-        Check {sentTo} for a sign-in link. It works once and expires in 5 minutes.{" "}
-        <button type="button" onClick={() => setSentTo(undefined)}>
+      <div role="status" className="space-y-4 rounded-xl border bg-card p-6">
+        <MailCheck className="size-6 text-primary" aria-hidden="true" />
+        <div className="space-y-1">
+          <p className="text-base font-semibold">Check your email</p>
+          <p className="wrap-anywhere text-muted-foreground">
+            We sent a sign-in link to {sentTo}. It works once and expires in 5 minutes.
+          </p>
+        </div>
+        <Button variant="outline" onClick={() => setSentTo(undefined)}>
           Use a different email
-        </button>
-      </p>
+        </Button>
+      </div>
     );
   }
 
   return (
-    <>
-      {githubEnabled && (
-        <button type="button" onClick={continueWithGitHub}>
-          Continue with GitHub
-        </button>
-      )}
-      <form action={sendLink}>
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" required />
-        <button type="submit" disabled={pending}>
+    <div className="space-y-6">
+      <form action={sendLink} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="h-11"
+          />
+        </div>
+        <Button type="submit" size="lg" className="w-full" disabled={pending}>
           {pending ? "Sending…" : "Email me a sign-in link"}
-        </button>
+        </Button>
       </form>
-      {error && <p role="alert">{error}</p>}
-    </>
+      {githubEnabled && (
+        <Button variant="outline" size="lg" className="w-full" onClick={continueWithGitHub}>
+          Continue with GitHub
+        </Button>
+      )}
+      {error && (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

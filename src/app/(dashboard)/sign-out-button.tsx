@@ -1,6 +1,8 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
 export function SignOutButton() {
@@ -13,8 +15,8 @@ export function SignOutButton() {
   }
 
   return (
-    <button type="button" onClick={signOut}>
-      Sign out
-    </button>
+    <Button variant="ghost" size="icon" aria-label="Sign out" title="Sign out" onClick={signOut}>
+      <LogOut aria-hidden="true" />
+    </Button>
   );
 }
