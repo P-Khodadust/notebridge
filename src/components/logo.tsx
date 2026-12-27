@@ -1,11 +1,13 @@
-/** Two sides and the link between them, the same shape the consent screen draws. */
+/** The mark is a note with a folded corner, cut into a bridge that also reads as an "n". */
 export function Logo() {
   return (
-    <span className="inline-flex items-center gap-2 text-base font-semibold">
-      <svg viewBox="0 0 32 14" className="w-8" aria-hidden="true">
-        <rect x="1" y="1" width="12" height="12" rx="3" className="fill-app" />
-        <rect x="19" y="1" width="12" height="12" rx="3" className="fill-primary" />
-        <path d="M13 7h6" strokeWidth="2" className="stroke-input" />
+    <span className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight">
+      <svg viewBox="3 3 26 26" className="size-6" aria-hidden="true">
+        <path
+          className="fill-primary"
+          d="M3.5 6.5a3 3 0 0 1 3-3h12.25V10A3.25 3.25 0 0 0 22 13.25h6.5V27a1.5 1.5 0 0 1-1.5 1.5h-3.5A1.5 1.5 0 0 1 22 27v-5.7a6 6 0 0 0-12 0V27a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 27z"
+        />
+        <path className="fill-app" d="M20 3.5l8.5 8.5H22a2 2 0 0 1-2-2z" />
       </svg>
       NoteBridge
     </span>
