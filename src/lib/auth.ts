@@ -10,6 +10,8 @@ import { env, MCP_URL } from "@/lib/env";
 import { SCOPES } from "@/mcp/scopes";
 
 export const githubEnabled = Boolean(env.GITHUB_CLIENT_ID);
+/** Outside production, sign-in links are printed in the terminal instead of emailed. */
+export const emailEnabled = env.NODE_ENV !== "production" || Boolean(env.RESEND_API_KEY);
 
 const scopes = [...Object.keys(SCOPES), "offline_access"];
 
@@ -20,8 +22,8 @@ export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql", transaction: true }),
   // Serverless instances don't share memory, so limits are counted in Postgres.
   rateLimit: { storage: "database" },
-  // This endpoint would hand browsers a JWT signed with the same key as access tokens.
-  disabledPaths: ["/token"],
+  // /token would hand browsers a JWT signed with the same key as access tokens.
+  disabledPaths: ["/token", ...(emailEnabled ? [] : ["/sign-in/magic-link"])],
   socialProviders: githubEnabled
     ? { github: { clientId: env.GITHUB_CLIENT_ID!, clientSecret: env.GITHUB_CLIENT_SECRET! } }
     : {},

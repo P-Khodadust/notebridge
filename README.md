@@ -146,8 +146,8 @@ Open <http://localhost:3000> and enter any email address. Without a Resend key, 
 | `DATABASE_URL` | Always | Postgres connection string |
 | `APP_URL` | Always | Public address of the app, without a path. Tokens are tied to it. |
 | `BETTER_AUTH_SECRET` | Always | At least 32 characters. Signs sessions and encrypts keys. |
-| `RESEND_API_KEY`, `EMAIL_FROM` | In production | Sends sign-in links |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Optional | Adds "Continue with GitHub". Callback: `<APP_URL>/api/auth/callback/github` |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Optional | Sends sign-in links. Without them, email sign-in is off in production. |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Optional | Adds "Continue with GitHub". Production needs this or Resend. Callback: `<APP_URL>/api/auth/callback/github` |
 
 ## 🧪 Tests
 
@@ -164,7 +164,7 @@ The free plans of Vercel, Neon and Resend are enough for a demo.
 1. Import the repository in [Vercel](https://vercel.com/new) and add the **Neon** integration. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
 2. Set `APP_URL` to the production address and `BETTER_AUTH_SECRET` to a new secret.
 3. Create a [GitHub OAuth app](https://github.com/settings/developers) with the callback address from the table above, and set both GitHub variables.
-4. Verify a domain in [Resend](https://resend.com/domains), then set `RESEND_API_KEY` and `EMAIL_FROM`.
+4. For email sign-in, verify a domain in [Resend](https://resend.com/domains), then set `RESEND_API_KEY` and `EMAIL_FROM`. Leave them out to offer GitHub only.
 5. Deploy. [`vercel.json`](vercel.json) applies database migrations over the direct connection before each build.
 
 Choose the same region for the Vercel functions and the Neon database, because every tool call makes several queries.

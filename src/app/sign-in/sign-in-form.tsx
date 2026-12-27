@@ -9,7 +9,13 @@ import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { afterSignIn } from "./after-sign-in";
 
-export function SignInForm({ githubEnabled }: { githubEnabled: boolean }) {
+export function SignInForm({
+  emailEnabled,
+  githubEnabled,
+}: {
+  emailEnabled: boolean;
+  githubEnabled: boolean;
+}) {
   const [sentTo, setSentTo] = useState<string>();
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -51,22 +57,24 @@ export function SignInForm({ githubEnabled }: { githubEnabled: boolean }) {
 
   return (
     <div className="space-y-6">
-      <form action={sendLink} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            className="h-11"
-          />
-        </div>
-        <Button type="submit" size="lg" className="w-full" disabled={pending}>
-          {pending ? "Sending…" : "Email me a sign-in link"}
-        </Button>
-      </form>
+      {emailEnabled && (
+        <form action={sendLink} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              className="h-11"
+            />
+          </div>
+          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+            {pending ? "Sending…" : "Email me a sign-in link"}
+          </Button>
+        </form>
+      )}
       {githubEnabled && (
         <Button variant="outline" size="lg" className="w-full" onClick={continueWithGitHub}>
           <Image src="/logos/github.svg" alt="" width={18} height={18} className="dark:invert" />

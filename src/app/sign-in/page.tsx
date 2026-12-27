@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AppTile } from "@/components/app-tile";
 import { Logo } from "@/components/logo";
-import { githubEnabled } from "@/lib/auth";
+import { emailEnabled, githubEnabled } from "@/lib/auth";
 import { getSession } from "@/lib/session";
 import { SignInForm } from "./sign-in-form";
 
@@ -23,10 +23,10 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
         <p className="mt-2 text-base text-pretty text-muted-foreground">
           {connectingApp
             ? "Then you can choose whether to connect the app."
-            : "Your notes and tasks, open to the AI apps you choose. New here? The same link creates your account."}
+            : "Your notes and tasks, open to the AI apps you choose. New here? Signing in creates your account."}
         </p>
       </div>
-      <SignInForm githubEnabled={githubEnabled} />
+      <SignInForm emailEnabled={emailEnabled} githubEnabled={githubEnabled} />
     </main>
   );
 }
