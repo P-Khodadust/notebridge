@@ -153,7 +153,7 @@ Open <http://localhost:3000> and enter any email address. Without a Resend key, 
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
-The tests run against a real Postgres database, which they create themselves. They cover every tool, the resource and the prompt, and one test goes through the whole flow the way an app would: register, sign in, approve, call tools, refresh the token, get revoked. [CI](.github/workflows/ci.yml) runs the same checks and a production build.
+The tests run against a real Postgres database, which they create themselves. They cover every tool, the resource and the prompt. The integration tests act as a real MCP client: register, sign in, approve, call tools, refresh the token and get revoked. [CI](.github/workflows/ci.yml) runs the same checks and a production build.
 
 ## 🚀 Deploy
 
