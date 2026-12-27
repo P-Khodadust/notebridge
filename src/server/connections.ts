@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { describeScopes } from "@/mcp/scopes";
+import { appLogo } from "@/server/app-logo";
 
 /** Whether the user still allows this app. Access tokens are JWTs, so only this can end them early. */
 export async function isConnected(userId: string, clientId: string) {
@@ -11,7 +12,7 @@ export async function listConnections(userId: string) {
     db.oauthConsent.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
-      include: { oauthclient: { select: { name: true } } },
+      include: { oauthclient: { select: { clientId: true, name: true, redirectUris: true } } },
     }),
     db.auditLog.groupBy({
       by: ["clientId"],
@@ -24,6 +25,7 @@ export async function listConnections(userId: string) {
   return consents.map(({ clientId, oauthclient, scopes, createdAt }) => ({
     clientId,
     name: oauthclient.name ?? "Unnamed app",
+    logo: appLogo(oauthclient),
     connectedAt: createdAt,
     lastUsedAt: lastUsed.get(clientId) ?? null,
     ...describeScopes(scopes),

@@ -5,7 +5,7 @@ export function Tags({ tags }: { tags: string[] }) {
   return (
     <ul aria-label="Tags" className="flex flex-wrap gap-1">
       {tags.map((tag) => (
-        <Badge key={tag} variant="outline" render={<li />} className="text-muted-foreground">
+        <Badge key={tag} render={<li />} className="bg-foreground/6 text-muted-foreground">
           {tag}
         </Badge>
       ))}

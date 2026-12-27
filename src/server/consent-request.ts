@@ -1,7 +1,8 @@
 import { verifyOAuthQueryParams } from "@better-auth/oauth-provider";
-import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { describeScopes } from "@/mcp/scopes";
+import { appLogo } from "@/server/app-logo";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -20,20 +21,28 @@ export async function readConsentRequest(searchParams: SearchParams) {
   if (!(await verifyOAuthQueryParams(query.toString(), secret))) return null;
 
   const clientId = query.get("client_id")!;
-  const client = await auth.api.getOAuthClientPublic({
-    query: { client_id: clientId },
-    headers: await headers(),
-  });
+  const { name, redirectUris } = await db.oauthClient.findUniqueOrThrow({ where: { clientId } });
+  const redirect = describeRedirect(query.get("redirect_uri")!);
   const requested = query.get("scope")?.split(" ") ?? [];
 
   return {
     // The app chose this name itself, so the screen also shows where the user will be sent.
-    clientName: client.client_name ?? "An unnamed app",
+    clientName: name ?? "An unnamed app",
     clientHost: clientId.startsWith("https://") ? new URL(clientId).host : null,
-    ...describeRedirect(query.get("redirect_uri")!),
+    clientLogo: appLogo({ clientId, redirectUris }),
+    ...redirect,
+    otherHosts: otherHosts(redirectUris, redirect.redirectHost),
     ...describeScopes(requested),
     staysConnected: requested.includes("offline_access"),
   };
+}
+
+/** Approval covers every address the app registered, not only the one in this request. */
+export function otherHosts(redirectUris: string[], shownHost: string) {
+  const others = redirectUris
+    .map(describeRedirect)
+    .filter(({ redirectHost, isLocal }) => !isLocal && redirectHost !== shownHost);
+  return [...new Set(others.map(({ redirectHost }) => redirectHost))];
 }
 
 export function describeRedirect(redirectUri: string) {

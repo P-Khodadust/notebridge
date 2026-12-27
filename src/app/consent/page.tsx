@@ -30,7 +30,11 @@ export default async function ConsentPage({ searchParams }: PageProps<"/consent"
 
   return (
     <ConsentShell>
-      <Bridge appName={request.clientName} userName={session.user.email} />
+      <Bridge
+        appName={request.clientName}
+        appLogo={request.clientLogo}
+        userName={session.user.email}
+      />
 
       <div className="space-y-2">
         <h1 className="text-xl font-semibold text-balance wrap-anywhere">
@@ -63,6 +67,15 @@ export default async function ConsentPage({ searchParams }: PageProps<"/consent"
         <p className="wrap-anywhere text-muted-foreground">
           You&apos;ll be sent to{" "}
           <strong className="font-semibold text-foreground">{request.redirectHost}</strong>.{" "}
+          {request.otherHosts.length > 0 && (
+            <>
+              The app can also send your access to{" "}
+              <strong className="font-semibold text-foreground">
+                {request.otherHosts.join(", ")}
+              </strong>
+              .{" "}
+            </>
+          )}
           {request.staysConnected
             ? "The app stays connected until you revoke access in Connected apps."
             : "You can revoke access at any time in Connected apps."}
@@ -83,10 +96,18 @@ function ConsentShell({ children }: { children: React.ReactNode }) {
 }
 
 /** The app and the user, with a gap between them that closes when the user allows access. */
-function Bridge({ appName, userName }: { appName: string; userName: string }) {
+function Bridge({
+  appName,
+  appLogo,
+  userName,
+}: {
+  appName: string;
+  appLogo: string | null;
+  userName: string;
+}) {
   return (
     <div aria-hidden="true" className="flex items-center">
-      <AppTile name={appName} className="size-14 rounded-xl text-xl" />
+      <AppTile name={appName} logo={appLogo} className="size-14 rounded-xl text-xl" />
       <span className="relative flex-1 border-t-2 border-dashed border-input">
         <span className="absolute inset-x-0 -top-0.5 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 group-has-data-allowed:scale-x-100" />
       </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import { MailCheck } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,6 +69,7 @@ export function SignInForm({ githubEnabled }: { githubEnabled: boolean }) {
       </form>
       {githubEnabled && (
         <Button variant="outline" size="lg" className="w-full" onClick={continueWithGitHub}>
+          <Image src="/logos/github.svg" alt="" width={18} height={18} className="dark:invert" />
           Continue with GitHub
         </Button>
       )}

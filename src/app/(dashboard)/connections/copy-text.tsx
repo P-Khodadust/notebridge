@@ -5,21 +5,23 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function CopyAddress({ address }: { address: string }) {
+export function CopyText({ label, text }: { label: string; text: string }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
-    await navigator.clipboard.writeText(address);
+    await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
 
   return (
-    <div className="flex max-w-md gap-2">
+    <div className="flex gap-2 text-foreground">
       <Input
         readOnly
-        aria-label="Server address"
-        value={address}
+        aria-label={label}
+        value={text}
+        size={text.length}
+        className="w-auto min-w-0"
         onFocus={(event) => event.target.select()}
       />
       <Button variant="outline" onClick={copy}>

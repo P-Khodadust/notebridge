@@ -10,6 +10,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { requireUser } from "@/lib/session";
+import { appLogo } from "@/server/app-logo";
 import { listActivity } from "@/server/audit";
 import { PageHeader } from "../page-header";
 
@@ -55,10 +56,14 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
           </EmptyHeader>
         </Empty>
       ) : (
-        <ol className="divide-y border-y">
+        <ol className="divide-y rounded-xl border bg-card px-4">
           {entries.map(({ id, client, action, succeeded, createdAt }) => (
             <li key={id} className="flex min-h-12 items-center gap-3 py-2">
-              <AppTile name={client.name ?? "Unnamed app"} className="size-7 text-xs" />
+              <AppTile
+                name={client.name ?? "Unnamed app"}
+                logo={appLogo(client)}
+                className="size-7 text-xs"
+              />
               <p className="min-w-0 flex-1 wrap-anywhere">
                 <span className="font-medium text-app">{client.name ?? "Unnamed app"}</span>{" "}
                 {actions[action] ?? action}

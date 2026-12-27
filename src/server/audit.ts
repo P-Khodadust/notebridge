@@ -59,7 +59,7 @@ export async function listActivity(userId: string, limit: number, before?: strin
     where: { userId, ...(before && { id: { lt: before } }) },
     orderBy: { id: "desc" },
     take: limit + 1,
-    include: { client: { select: { name: true } } },
+    include: { client: { select: { clientId: true, name: true, redirectUris: true } } },
   });
   const page = entries.slice(0, limit);
   return { entries: page, older: entries.length > limit ? page[page.length - 1]!.id : null };

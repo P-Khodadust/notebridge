@@ -82,6 +82,8 @@
 @layer base {
   * {
     @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
   }
   body {
     @apply bg-background font-sans text-sm text-foreground antialiased;

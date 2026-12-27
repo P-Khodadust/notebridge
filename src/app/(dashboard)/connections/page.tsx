@@ -1,11 +1,14 @@
+import { cn } from "cn";
+import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { AppTile } from "@/components/app-tile";
 import { LocalTime } from "@/components/local-time";
+import { buttonVariants } from "@/components/ui/button";
 import { MCP_URL } from "@/lib/env";
 import { requireUser } from "@/lib/session";
 import { listConnections } from "@/server/connections";
 import { PageHeader } from "../page-header";
-import { CopyAddress } from "./copy-address";
+import { CopyText } from "./copy-text";
 import { RevokeButton } from "./revoke-button";
 
 export const metadata: Metadata = { title: "Connected apps" };
@@ -21,10 +24,10 @@ export default async function ConnectionsPage() {
       </PageHeader>
 
       {apps.length > 0 && (
-        <ul className="mb-10 divide-y border-y">
+        <ul className="mb-10 divide-y rounded-xl border bg-card px-5">
           {apps.map((app) => (
             <li key={app.clientId} className="flex flex-wrap items-start gap-x-4 gap-y-3 py-5">
-              <AppTile name={app.name} className="size-10" />
+              <AppTile name={app.name} logo={app.logo} className="size-10" />
               <div className="min-w-0 flex-1 basis-56 space-y-2">
                 <h2 className="text-base font-semibold wrap-anywhere">{app.name}</h2>
                 <dl className="grid grid-cols-[5.5rem_1fr] gap-y-1 text-muted-foreground">
@@ -57,12 +60,66 @@ export default async function ConnectionsPage() {
           {apps.length > 0 ? "Connect another app" : "Connect your first app"}
         </h2>
         <p className="max-w-prose text-muted-foreground">
-          In Claude, ChatGPT or another app that supports MCP, add a custom connector with this
-          address. The app sends you here to choose what it can do.
+          Give the app this address. It sends you back here to choose what it can do.
         </p>
-        <CopyAddress address={MCP_URL} />
+        <CopyText label="Server address" text={MCP_URL} />
+        <ul className="mt-6 divide-y rounded-xl border bg-card px-5">
+          <Guide app="Claude" logo="claude.svg" href="https://claude.ai/customize/connectors">
+            Open Connectors, choose Add custom connector and paste the address.
+          </Guide>
+          <Guide app="ChatGPT" logo="chatgpt.svg" href="https://chatgpt.com/plugins">
+            Open Plugins, choose Add custom MCP server, paste the address and pick OAuth.
+          </Guide>
+          <Guide app="Claude Code" logo="claude.svg">
+            <span className="mb-3 block">
+              Run this in a terminal, then type /mcp in Claude Code to sign in.
+            </span>
+            <CopyText
+              label="Claude Code command"
+              text={`claude mcp add --transport http notebridge ${MCP_URL}`}
+            />
+          </Guide>
+        </ul>
+        <p className="max-w-prose text-muted-foreground">
+          Cursor, VS Code and other apps that support MCP work with the same address.
+        </p>
       </section>
     </div>
+  );
+}
+
+/** How to connect one app, with a link to the place where it's done. */
+function Guide({
+  app,
+  logo,
+  href,
+  children,
+}: {
+  app: string;
+  logo: string;
+  href?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+      <AppTile name={app} logo={logo} className="size-10 self-start" />
+      <div className="min-w-0 flex-1 basis-56">
+        <h3 className="font-semibold">{app}</h3>
+        <div className="text-muted-foreground">{children}</div>
+      </div>
+      {href && (
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          className={cn(buttonVariants({ variant: "outline" }), "max-sm:ml-14")}
+        >
+          Open {app}
+          <ExternalLink aria-hidden="true" />
+          <span className="sr-only">in a new tab</span>
+        </a>
+      )}
+    </li>
   );
 }
 

@@ -26,7 +26,7 @@ export function OpenTasks({ tasks }: { tasks: TaskItem[] }) {
       {groupByDue(tasks, today).map(({ name, tasks }) => (
         <section key={name} aria-label={name}>
           <h2
-            className={`mb-1 font-semibold ${name === "Overdue" ? "text-destructive" : "text-muted-foreground"}`}
+            className={`mb-2 font-semibold ${name === "Overdue" ? "text-destructive" : "text-muted-foreground"}`}
           >
             {name}
           </h2>
@@ -39,7 +39,7 @@ export function OpenTasks({ tasks }: { tasks: TaskItem[] }) {
 
 export function TaskList({ tasks }: { tasks: TaskItem[] }) {
   return (
-    <ul className="divide-y border-y">
+    <ul className="divide-y rounded-xl border bg-card px-4">
       {tasks.map((task) => (
         <TaskRow key={task.id} task={task} />
       ))}
